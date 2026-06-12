@@ -1,0 +1,346 @@
+Real-Time Fraud Detection and Escalation - Multi-Agent System
+Detail
+Agentic Al / Applied Al Engiteering
+End-to-end architecture, agent respossibilities and contracts,
+decision/archestration workflow, sample end-to-end traces,
+configuration & threshold notes, reliabiity and observability plan
+
+1. Problem Title
+Real-Time Fraud Detection and Escalation - ) Production-Grade Multi-Agent
+System for a High-Throughput Payment Netwerk
+2. One-Line Summary
+Design a production-grade agentk system that, for every incoming card transaction,
+decides end-to-end whether to approve it, decline it as fraud, or escalate it for further
+verification - coordinatiag ose de more conperating agents under strict latency limits,
+incoenplete information, and unrellable supporting services.
+
+3. Business Scenario
+
+A national credit card metwork processes thousands of traractions per second on behalf of
+milinns of cardholders. The frasd operations team wants to deploy an agentic Fraud
+Decision System that sits inline between the point of sale (or online checkout) and the
+card issuer's authorization response.
+
+For every transaction, the system must produce one of throe outoomes:
+Approve - Allow the transaction to proceed
+Decline - Block the transaction as suspected fraud.
+Escalate - Route the transaction for a secondary check, such as a one-time password
+to the cardholder, a step-up blometric prompt, or a human fraud analyst review.
+The system operates in an environment where:
+Authorization responses must be retumed to the upstream payment switch within a
+tight latency budget. Asything slower hurts the cardholder exporience and may be
+timed out by the switch.
+The system has access to supporting tools and data sources [e.g, customer spending
+history, geolocation concest, an external fraud risk scoring service, blacklists, user
+
+Atribute
+Track
+Expected
+Delverable
+Format
+
+
+-
+
+verification channels, and a human aralyst queue). These tools have their own
+latecies and failure modes.
+Only information available at the moment of the transaction can be esed. Long-tal
+signals such as chargebacks ard disputes arrive days later and are not available at
+decision time.
+. The cost of a wroeg decline (blocking a good cusemer) is not the same as the cost of a
+wrong appeove [letting fraed throgh). The two error types matter differestly to the
+business
+The system is owned by an engineering team and will be operated 24-7. It must be
+Dbservable, debnggable, and safely depluyahle
+
+4. Why the Problem is Non-Trivial
+Participants should espect the design to be more manced than a simple if/else over a
+single risk score, and more than a xingle LLM call. The following tensions must be reasoned
+about
+
+Lateney vs. depth of lavestigation - Every additional tool or agent call costs
+millisecords. The system must decide when a deeper check is worth the time, and
+when the budget no longer allows one.
+Asymmetric error costs - Fabe positives and false negatives have very different
+business impact and should noc be opcimized identically.
+Incomplete information at decision time - The system must commit to an action
+with the data it can gather now.
+Unreliable sapporting services - Exteraal tools and any sub-ageres will time out,
+error out, or rate-limit. The system mast continue to make sade decisions even when
+one or more deperdencies are missing
+The ambigoous middle ground -Most transactioas are cleaely fine or clearty
+fraudulent. The hard cases sit in the middle, and the system must hive a deliberate
+strategy for them.
+Cnordination overhead - A multi-agert desiga must justity why it has multiple
+ageres and how they collaborane withoat runaway loops, redundant work, oe
+usbounded latency.
+vii. Prodection-grade qeality - Acditabilty, observability, configurability,
+idempotency, graceful degradation, and safe deployabity are first-class requirements,
+not aterthoughts.
+
+5. The Problem Statement
+Deiign and describe a production-grade, end-lo-end reaiti-agent jar sirgle-agent, iF justified) Roal-Tirne Fraud
+Detctian and Escalation iptem
+Gves an incoreing tranaction, the iyser mok proeuce one ef APPROVE, DECLENE, or ESCALATE, alang with
+a clear ruon, wt le
+Amipecting a strict end to-end ltoncy baget lw euch dedisice.
+Cambining lgvbvtight chetk with one or mare Ju/ rid-baued tgnaks.
+
+=
+Selectively invoking sapporting tools (castomer hivtory, geolocation, rnk scoring, blaciliti, veriscation,
+analyit queue) rather than alwayi calling all of theri
+DeSning how the sysbem behaves when tis uncertain - indating when to yield to a humas analyil and
+when to irwolve the cardholer via a uecondary verfication chanel.
+Defring how the system behaves when a tool or agent falh, times out, or retums gartial data.
+Producing an aud table, seplayable recont off every decbion.
+Showing the comglebe end ta-end fow from the moment a trassacien emters the sysbem bo the morent a
+response is retumed to the upstrsam swich, including eny pont-dechion aipsdvgsous work (e.g, anatyst
+nofcacion, OTP dellwery, logging)
+If the dsign uies mult ple agents, the submhsion musl explais each agont's role, its inguts and cutputi, htw
+agents communicate, how the orchentrator (or geer protocol) coordisates them, hou loogs are beunded, and how
+the labericy budget i shaned across them.
+If the design uses a single agent, the submission raust justlly uery a single aget h sulficient and how it suil moets
+the production-grade recuiremsents below
+Paricipants ane engecbed to make their ansursptiom esplicit (latency tanget, threshold strategy, escaletion channel
+ruken, fal back pollcy, agant togslogyl and jusity nen
+
+6. End-to-End Flow the Submission Must Cover
+
+The submission must show, end-to-end:
+
+Ingress - How a transaction enters the system [synchroous request from the
+payment switch, queue, or stream), and how the request is validated and normalised.
+Orchestration - How control is handed to the agent(s), inclading budget allocation,
+parallel vs. sequential calls, and loop / depth limits.
+Investigation - How signals are gathered (which tools, in what order, with what
+timeouts, and based on what triggers).
+Decision - How the final APPROVE / DECLINE / ESCALATE action is reached and how
+the reason is recorded.
+Egress- How the decision is returned to the upstream switch within the lateacy
+budget.
+vi. Post-decision actions- Any asynchrosous work performed after the response is
+sent [analyst nocification, OTP delivery, audit persbcence, metrics emission, feedback
+capture].
+vil Replay & feedback - How the decision can later be replayed and how outcomes (e.g-,
+confirmed fraud, customer dispute, (TP outcome] feed back Into the system.
+
+7. Inputs the System Receives
+For each transaction, assume the system is given a payload containing at least:
+trassaction_id
+card_id / customer identifier
+aeount and currency
+merchant_id and merchant_category
+.
+
+.
+
+tocation (country, city, or coordinaces)
+device_id (for online / digital wallet transactions]
+channe1 (in-persan, omline, contactless, recurrint)
+timestamp
+
+8. Tools and Data Sources Available
+The system may call any of the following [assume they exist as service calls; participants do
+not need to implement them)
+Customer spending profile / recent transaction history
+Geolocation comtext [distance from last transactice, coutry risk].
+External fraud risk scoring service that returro a numeric risk indicator.
+Card / mercham / device blacklists
+User verification chanmel (eg, OTP or pash motification to the cardholder].
+Human analyst review qeeue.
+Each tool has its own latency and may fail independently. Participants may also prupose
+Intermal agets (e.g., a "Risk Investigatr" agent, a "Policy" agent, an "Escalation Router"
+agent) - these too must have stated contracts, timeouts, and faiure modes.
+
+9. Multi-Agent Design Requirements
+Whether the submission uses one agest or many, the design must address:
+Tepology - A diagam or clear description of every agent / cempoment and the call
+edges between thez.
+Responsibility per agent - One-sentenoe purpose, inuts, outputs, and asthority
+[what it can decide vs. what it must defer].
+Commumication contract - Message / payload schema hetween agents and with
+
+* Orchestration model - Centralised orchestrator, supervisor, peer-to peer, or hybrid
+-and wiy.
+Concurrency - Which calls ren in parallel which are seqeential, and how partial
+resalts are reconciled.
++ Loop and depth control -Maximum number of agent hops, retries, and tuul calls per
+transaction.
+. Budget sharing - How the per-decision latency budget is spll across agents and
+
+Failure isolation - What happens to the overall decision if a single agent er tool fails
+. Determinism - How the same input produces the same decision and reason, given
+the same tool responses.
+.
+
+.
+
+10. Production-Grade Requirements
+The system is expected to rum 24.7 in a regulated environment. The design must explicitly
+orver:
+. Latency - A stated end-to-end per-trasaction bodget and how it is enforced acruss
+agents and toob
+Reliability - No single teol or agent fature may silently resolt in APPAOVE; every
+external call has a defined timeost and fallback
+Idempotency - Duplicate or replayed transaction identifiers must not produce
+divergent decisions oe duplicate side effects (eg, two OTPs for the same transaction)
+Configurability - Thresholds, latency budgets, agent topology, and rule sets must be
+configuration-driven, not buried in code.
+Observability - Structured logs, metrics (per-agent latency, tool error rates, decision
+distribution, fallback usage], traces (one trace per transaction spanning all agents and
+tools), and alertable conditiona
+Auditability - Every decision must produce a replayable wadit record containing the
+action, reason, signals consuhed, agents invoked, tool outcomes, thresholds used, and
+timing
+Explainability - Every decision must carry a human-readable reason describing why
+it was reached.
+Safety controls - Kill switches, per-merchant or per-card circuit breakers, rate
+limits, and the ahiliy to roll back a misbehaving configuraion without redeploying
+. Deployability -How a new version of the policy / apent / threshold set is rolled out
+safely (e.g, shadow mode, canary. A/B, frature flags].
+. Security & privacy - How sensitive data (PAN, locatioe, device identifiers] is
+handled, minimised, and procected in transit and in logs.
+Feedbaci loop - How later signals [confinmed fraud, dispate outcomes, OTP
+suctiss/fallure, analyst verdlicts) are captured and used to tune the system over time.
+11. Functional Behaviors the Solution Must Address
+Participants must elearty demonstrate how their design handles each of the following. Now
+they address these is left encirely to them - these are requirements, mot hints.
+Obvious-fraud transactions that should be declined withost spending the full latency
+budpet.
+. Obvious-good transactions that should be appeoved without spending the full latency
+budget
++ Transactions that require deeper imvestigation before a decision can be made.
+Transactions where the available signals are inconclusive and the system is not
+confident enough to approve or decline on its own
+Transactions where one or more tools or agests fail, time out, or return partial data.
+Transactions where the remaining latency budget is too small to safely complete a
+deeper cbeck
+.
+
+.
+
+-
+
+-
+
+Duplicate or replayed transactions arriving close together.
+Choosing which escalation channel to use (eg, user-side verification vs. human
+analysc review) and justifying the choice.
+. Froducing an wadit trail for every decision, including which agents and signals were
+consulted and which were mot.
+Operating in a degraded mode when a major dependency is down
+12. Out of Scope
+To keep the eccercise within 3 - 4 hours, participants are mot expected to:
+Train or beild an actual ML fraud-detection model. Assume a risk scoring service
+already exists.
+Bulld a real OTP delivery system, biometric flow, or analyst cosole. Assume these can
+be invoked.
+Buld any UL.
+Build real time stream processing infrastrecture end-to-end. A described architecture
+and a single transaction reference flow are sufficient.
+Incegrate with any real payment network or any specific agent framework. You may
+name a framework [e.g, LangGraph, CrewAL Autogen, a custom orchestratoe) but you
+do not need to implement it.
+
+13. Expected Deliverables
+
+Each team must suhmit:
+End-to-end architecture - A diagram or structured description covering ingress,
+orchestration, agents, tools, decision, egress, and post-deciston actions. Mark
+synchronous vs. asynchroncus paths.
+i. Agent catalogue - For each agent (or for the single agent, phs its internal modules);
+Purpose in one sentence.
+Inguts and cutputs (schema-level, mot full code).
+Aathority and scope (what it can decide, what it must defer].
+Tools it may call and their timeouts.
+Failure hehavior.
+il. Decision and orchestration worldlow - Pseudocode, flowchart, or structured
+description of how the system goes from an inceming transaction to a final action,
+including budget alocation and parallel / sequential calls.
+Iv. Sample end-to-end traces - At least four representative transactions walked
+through the system, ending in APPROVE, DECLINE, and both favors of ESCALATE. Include
+one trace where a tool or agent fails. Each trace should show which ageuts fired, which
+toois were called, latencies, and the final reason code.
+. Threshold, budget and escalation notes - A brief written note explaining:
+- The latency hudget assumed and how it is divided across agents/tools.
+- The thresholds or bands used to separate approve / decline / escalate, and
+wtv
+The rules used to choose between eoalation channels.
+The fallback behavior when tools or agents fail or time out
+vi Production readiness plan - Brief notes covering observability (logs, metrics.
+traces, alertx), iderpotency, safe rollout strategy, kill switches / circuit breakers,
+security & privacy handling, and the fredhack ko.
+wt. Assumptions and trade-odfs - A short list of the assemptions made about traffic.
+errur costs, tool reliability, and customer esperience, with the trade-ulls each implies.
+Optional bonus:
+A runnable reference implementation in any language with mocked tool calls and a
+mocked orchestrator.
+A tening plan describing hew threshnldds and the agent topology would evolve bwond
+an elierved outcomes.
+
+14. Evaluation Rubric
+Criterion
+End-to-end completeness
+
+Mulsi-agent / system design
+qualin
+
+Sorneness of decisioet
+ttresholds
+Qaalicy of escalation logic
+
+Weight What Evaluators Lonk For
+15%
+
+2066
+
+10%
+
+Handling of uncertainty
+
+Reliatlity onder failure
+
+Latency-awire reasoning
+
+Production readiness
+[observahiliy, idempatency,
+rebout, security)
+Anditabiity setd
+explainahilty
+
+10%
+
+10%
+
+56
+
+10%
+
+Ingress, orchestration, agents, decision, egrs,
+and post-decision actions are al covered.
+Clear agent topology, responsihilities, contracts,
+curcurrency, and loop control; multiple agents
+are jastified or a single agent is justified.
+Thresholds and botds are deliberate, justified,
+and confgarable rather than arbtrary.
+Cear, non-Iooping strategy for handling uncertain
+eases, inclading a reasoned choice of escalation
+chaanel
+The ambiguous middle is treabed as u first-class
+case: mboing sigaals rarver silently appruve.
+Every tool and agent has a defined fallhack;
+defauk behavior oe failure is conservative;
+degraded mode ins deseribed
+The latency budget is treated as a real constraint
+wad is divided aruss agents / tools.
+Loge metrics, trares, idempocency, safe rollout,
+kil switches, and privacy handling are addressed.
+
+Every decision can be explained and replayed
+from the aodit recard.
+15. Submission Format
+Teams may submit a single document (Markdown, PDF, or notebock) containing the
+deliverables listed in Section 13. Architecture diagrams may be embedded as images, ASCII
+diagrams, or Mermaid. If a reference implementation is provided, include it as a separate
+fle or repository link along with brief instructions on how to read or run it
+

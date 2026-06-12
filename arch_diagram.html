@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fraud Detection Architecture — AI Components Marked</title>
+<style>
+  body { margin: 20px; background: #fff; font-family: 'Courier New', monospace; }
+  svg { display: block; margin: auto; }
+
+  /* Box styles */
+  .box-rule  { fill: #f7f7f7; stroke: #444; stroke-width: 2; }
+  .box-ai    { fill: #fff8e1; stroke: #e65c00; stroke-width: 2.5; }
+  .box-llm   { fill: #f3e5f5; stroke: #7b1fa2; stroke-width: 2.5; }
+  .box-gray  { fill: #ececec; stroke: #888; stroke-width: 1.5; }
+  .box-decline  { fill: #ffebee; stroke: #c62828; stroke-width: 2.5; }
+  .box-approve  { fill: #e8f5e9; stroke: #2e7d32; stroke-width: 2.5; }
+  .box-escalate { fill: #fff8e1; stroke: #f57f17; stroke-width: 2.5; }
+  .box-async { fill: #f5f5f5; stroke: #999; stroke-width: 1.5; stroke-dasharray: 5,3; }
+  .box-kg    { fill: #e8eaf6; stroke: #3949ab; stroke-width: 2.5; }
+
+  /* Text */
+  .label    { font-size: 13px; font-weight: bold; fill: #111; text-anchor: middle; }
+  .sublabel { font-size: 10px; fill: #333; text-anchor: middle; }
+  .ts       { font-size: 10px; fill: #777; text-anchor: start; font-style: italic; }
+  .ai-tag   { font-size: 9px; font-weight: bold; fill: #e65c00; text-anchor: middle; }
+  .llm-tag  { font-size: 9px; font-weight: bold; fill: #7b1fa2; text-anchor: middle; }
+  .rule-tag { font-size: 9px; fill: #555; text-anchor: middle; font-style: italic; }
+  .arrlbl   { font-size: 10px; fill: #222; text-anchor: middle; }
+
+  /* Arrows */
+  .arr      { stroke: #222; stroke-width: 2;   fill: none; marker-end: url(#ah-blk); }
+  .arr-dash { stroke: #888; stroke-width: 1.5; fill: none; stroke-dasharray: 6,3; marker-end: url(#ah-gry); }
+  .arr-ai   { stroke: #e65c00; stroke-width: 2; fill: none; marker-end: url(#ah-org); stroke-dasharray: 4,3; }
+
+  /* Legend items */
+  .leg-ai   { fill: #fff8e1; stroke: #e65c00; stroke-width: 2; }
+  .leg-llm  { fill: #f3e5f5; stroke: #7b1fa2; stroke-width: 2; }
+  .leg-rule { fill: #f7f7f7; stroke: #444; stroke-width: 2; }
+  .leg-kg   { fill: #e8eaf6; stroke: #3949ab; stroke-width: 2; }
+</style>
+</head>
+<body>
+<svg width="960" height="1260" viewBox="0 0 960 1260">
+  <defs>
+    <marker id="ah-blk" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0,10 3.5,0 7" fill="#222"/>
+    </marker>
+    <marker id="ah-gry" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0,10 3.5,0 7" fill="#888"/>
+    </marker>
+    <marker id="ah-org" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0,10 3.5,0 7" fill="#e65c00"/>
+    </marker>
+  </defs>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- LEGEND — top right -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <rect x="680" y="60" width="260" height="110" rx="6" fill="#fafafa" stroke="#ccc" stroke-width="1"/>
+  <text x="810" y="78"  class="label" font-size="11">LEGEND</text>
+
+  <rect x="692" y="86"  width="16" height="12" class="leg-ai"/>
+  <text x="714" y="97"  class="sublabel" text-anchor="start">ML / AI model  (learns from data)</text>
+
+  <rect x="692" y="104" width="16" height="12" class="leg-llm"/>
+  <text x="714" y="115" class="sublabel" text-anchor="start">LLM / Generative AI</text>
+
+  <rect x="692" y="122" width="16" height="12" class="leg-kg"/>
+  <text x="714" y="133" class="sublabel" text-anchor="start">Graph ML / Pattern AI</text>
+
+  <rect x="692" y="140" width="16" height="12" class="leg-rule"/>
+  <text x="714" y="151" class="sublabel" text-anchor="start">Rule-based / Deterministic</text>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- TITLE -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <text x="360" y="30" class="label" font-size="15">Real-Time Fraud Detection — Architecture Flow</text>
+  <text x="360" y="48" class="sublabel" font-size="11">Where AI is used vs rule-based logic — 250ms Hard SLA</text>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- PAYMENT SWITCH -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <rect x="210" y="62"  width="300" height="42" rx="6" class="box-gray"/>
+  <text x="360" y="80"  class="label">PAYMENT SWITCH</text>
+  <text x="360" y="96"  class="sublabel">POS / Online Checkout / Contactless</text>
+  <text x="520" y="80"  class="ts">T = 0ms</text>
+  <text x="360" y="108" class="rule-tag">[ not AI — external system ]</text>
+
+  <line x1="360" y1="110" x2="360" y2="138" class="arr"/>
+  <text x="410" y="127"  class="arrlbl">mTLS sync request</text>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- INGRESS GATEWAY — Rule-based -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <rect x="100" y="140" width="530" height="52" rx="6" class="box-rule"/>
+  <text x="365" y="160" class="label">LAYER 1 — INGRESS GATEWAY</text>
+  <text x="365" y="175" class="sublabel">Validate · Token Vault (PAN→card_token, HSM) · Financial Masking · Atomic Dedup (Redis CAS) · Assign Trace-ID</text>
+  <text x="365" y="187" class="rule-tag">[ deterministic — no AI ]</text>
+  <text x="640" y="160" class="ts">T+0 → T+10ms</text>
+
+  <line x1="365" y1="192" x2="365" y2="220" class="arr"/>
+  <text x="450" y="210" class="arrlbl">masked payload + card_token (no raw PAN beyond this point)</text>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- FRAUD ORCHESTRATOR — Rule-based -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <rect x="100" y="222" width="530" height="52" rx="6" class="box-rule"/>
+  <text x="365" y="242" class="label">LAYER 2 — FRAUD ORCHESTRATOR (Budget Keeper)</text>
+  <text x="365" y="257" class="sublabel">Allocates 250ms budget · Fast/Deep path routing · MAX_HOPS=3 · Loads policy weights</text>
+  <text x="365" y="269" class="rule-tag">[ deterministic orchestration — no AI ]</text>
+  <text x="640" y="242" class="ts">T+10 → T+20ms</text>
+
+  <!-- Fork arrows -->
+  <line x1="265" y1="274" x2="180" y2="306" class="arr"/>
+  <text x="185" y="296" class="arrlbl" text-anchor="start">FAST PATH</text>
+  <line x1="465" y1="274" x2="550" y2="306" class="arr"/>
+  <text x="520" y="296" class="arrlbl">DEEP PATH</text>
+
+  <!-- Fast path stub -->
+  <rect x="110" y="308" width="140" height="36" rx="4" class="box-gray"/>
+  <text x="180" y="326" class="label" font-size="11">FAST EXIT</text>
+  <text x="180" y="339" class="sublabel">Obvious cases only</text>
+
+  <!-- Fast path merges to decision -->
+  <line x1="180" y1="344" x2="180" y2="582" stroke="#444" stroke-width="2"/>
+  <line x1="180" y1="582" x2="266" y2="582" class="arr"/>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- AGENT MESH CONTAINER -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <rect x="270" y="302" width="460" height="265" rx="6" fill="none" stroke="#333" stroke-width="2" stroke-dasharray="8,4"/>
+  <text x="500" y="320" class="label" font-size="12">LAYER 3 — AGENT MESH</text>
+  <text x="730" y="320" class="ts">T+20ms → T+160ms</text>
+
+  <!-- 3.1 Transaction Classifier — Rule + lightweight ML -->
+  <rect x="286" y="328" width="428" height="42" rx="4" class="box-rule"/>
+  <text x="500" y="346" class="label" font-size="11">3.1 Transaction Classifier Agent</text>
+  <text x="500" y="359" class="sublabel">Velocity rules · Amount bands · Determines: LOW / MED / HIGH / CRITICAL risk band</text>
+  <text x="500" y="367" class="rule-tag">[ rule-based fast classifier — no ML model here ]</text>
+  <text x="710" y="346" class="ts">T+20→35ms</text>
+
+  <line x1="500" y1="370" x2="500" y2="392" class="arr"/>
+  <text x="540" y="384" class="arrlbl" font-size="9">risk_band → determines which tools to call</text>
+
+  <!-- PARALLEL label -->
+  <text x="500" y="404" style="font-size:10px;fill:#c00;font-weight:bold;text-anchor:middle;">▼  PARALLEL EXECUTION — 120ms window  ▼</text>
+
+  <!-- ─── 3.2 Risk Investigation — AI MODEL ─── -->
+  <rect x="282" y="412" width="138" height="68" rx="4" class="box-ai"/>
+  <text x="351" y="429" class="label" font-size="10">3.2 Risk Investigation</text>
+  <text x="351" y="442" class="ai-tag">⚡ ML MODEL (AI)</text>
+  <text x="351" y="454" class="sublabel">External Fraud Scorer</text>
+  <text x="351" y="465" class="sublabel">Gradient Boost / NN</text>
+  <text x="351" y="476" class="sublabel">Blacklist · Device check</text>
+
+  <!-- ─── 3.3 Policy Agent — NLP AI ─── -->
+  <rect x="430" y="412" width="138" height="68" rx="4" class="box-llm"/>
+  <text x="499" y="429" class="label" font-size="10">3.3 Policy Agent</text>
+  <text x="499" y="442" class="llm-tag">⚡ NLP / LLM (AI)</text>
+  <text x="499" y="454" class="sublabel">Parses uploaded policy</text>
+  <text x="499" y="465" class="sublabel">PDF→weight extraction</text>
+  <text x="499" y="476" class="sublabel">Default weights if none</text>
+
+  <!-- ─── 3.4 Signal Enrichment — mixed ─── -->
+  <rect x="578" y="412" width="138" height="68" rx="4" class="box-rule"/>
+  <text x="647" y="429" class="label" font-size="10">3.4 Signal Enrichment</text>
+  <text x="647" y="442" class="rule-tag">[ rule-based queries ]</text>
+  <text x="647" y="454" class="sublabel">History · Geo-velocity</text>
+  <text x="647" y="465" class="sublabel">KG Query · SIM Swap</text>
+  <text x="647" y="476" class="sublabel">Signal Matrix lookup</text>
+
+  <text x="500" y="490" class="ts" text-anchor="middle">T+35ms → T+140ms (all three run in parallel, results merged)</text>
+
+  <!-- Merge arrows → Decision Agent -->
+  <line x1="351" y1="480" x2="351" y2="500" class="arr"/>
+  <line x1="499" y1="480" x2="499" y2="500" class="arr"/>
+  <line x1="647" y1="480" x2="647" y2="500" class="arr"/>
+  <line x1="351" y1="500" x2="647" y2="500" stroke="#333" stroke-width="2"/>
+  <line x1="499" y1="500" x2="499" y2="516" class="arr"/>
+
+  <!-- 3.5 Decision Agent — rule-based thresholds -->
+  <rect x="360" y="518" width="278" height="40" rx="4" class="box-rule"/>
+  <text x="499" y="534" class="label" font-size="11">3.5 Decision Agent (Final Authority)</text>
+  <text x="499" y="547" class="sublabel">Apply weighted formula · Check budget · APPROVE / DECLINE / ESCALATE</text>
+  <text x="499" y="556" class="rule-tag">[ deterministic threshold application — configurable, not ML ]</text>
+  <text x="710" y="534" class="ts">T+140→160ms</text>
+
+  <line x1="499" y1="558" x2="499" y2="577" class="arr"/>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- DECISION OUTPUTS -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <line x1="200" y1="580" x2="780" y2="580" stroke="#333" stroke-width="1.5"/>
+  <text x="500" y="578" class="arrlbl" text-anchor="middle" font-size="9">S_final computed → threshold applied</text>
+
+  <line x1="320" y1="580" x2="250" y2="610" class="arr"/>
+  <line x1="499" y1="580" x2="499" y2="610" class="arr"/>
+  <line x1="680" y1="580" x2="750" y2="610" class="arr"/>
+
+  <rect x="168" y="612" width="164" height="52" rx="6" class="box-decline"/>
+  <text x="250" y="633" class="label" font-size="12">DECLINE</text>
+  <text x="250" y="647" class="sublabel">S ≥ 0.75 or Blacklist Hit</text>
+  <text x="250" y="659" class="rule-tag">[ rule-based hard override ]</text>
+
+  <rect x="417" y="612" width="164" height="52" rx="6" class="box-approve"/>
+  <text x="499" y="633" class="label" font-size="12">APPROVE</text>
+  <text x="499" y="647" class="sublabel">S &lt; 0.30, no flags</text>
+  <text x="499" y="659" class="rule-tag">[ threshold-based ]</text>
+
+  <rect x="748" y="612" width="164" height="52" rx="6" class="box-escalate"/>
+  <text x="830" y="633" class="label" font-size="12">ESCALATE</text>
+  <text x="830" y="647" class="sublabel">0.30 ≤ S &lt; 0.75</text>
+  <text x="830" y="659" class="rule-tag">[ 5 sub-types, rule-routed ]</text>
+
+  <!-- Escalation Router -->
+  <line x1="830" y1="664" x2="830" y2="690" class="arr"/>
+  <rect x="720" y="692" width="220" height="44" rx="4" class="box-rule"/>
+  <text x="830" y="710" class="label" font-size="11">ESCALATION ROUTER</text>
+  <text x="830" y="724" class="sublabel">OTP / Push / Analyst — 6-variable rule selector</text>
+  <text x="830" y="733" class="rule-tag">[ deterministic routing — no AI ]</text>
+
+  <!-- Merge all to Egress -->
+  <line x1="250" y1="664" x2="250" y2="778" stroke="#333" stroke-width="2"/>
+  <line x1="250" y1="778" x2="390" y2="778" class="arr"/>
+  <line x1="499" y1="664" x2="499" y2="768" class="arr"/>
+  <line x1="499" y1="768" x2="395" y2="778" stroke="#333" stroke-width="2"/>
+  <line x1="830" y1="736" x2="830" y2="778" stroke="#333" stroke-width="2"/>
+  <line x1="830" y1="778" x2="614" y2="778" class="arr"/>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- EGRESS GATEWAY -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <rect x="190" y="780" width="520" height="48" rx="6" class="box-rule"/>
+  <text x="450" y="800" class="label">EGRESS GATEWAY</text>
+  <text x="450" y="815" class="sublabel">Package: action + reason_code + trace_id + confidence  →  return to Payment Switch</text>
+  <text x="716" y="800" class="ts">T+190→T+200ms ✅</text>
+
+  <!-- Sync loop back -->
+  <line x1="710" y1="804" x2="860" y2="804" stroke="#333" stroke-width="2"/>
+  <line x1="860" y1="804" x2="860" y2="83"  stroke="#333" stroke-width="2"/>
+  <line x1="860" y1="83"  x2="515" y2="83"  class="arr"/>
+  <text x="900" y="450" class="arrlbl" transform="rotate(90,900,450)">Sync response ≤ 250ms SLA</text>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- ASYNC SEPARATOR -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <line x1="80" y1="850" x2="870" y2="850" stroke="#bbb" stroke-width="1.5" stroke-dasharray="10,5"/>
+  <text x="475" y="865" class="sublabel" text-anchor="middle" fill="#888">─── SYNC ABOVE  ·  ASYNC BELOW (fires after response sent, T+200ms+) ───</text>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- ASYNC PIPELINE — AI HEAVY ZONE -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+
+  <!-- Encrypted Audit Log — rule -->
+  <rect x="80"  y="878" width="168" height="55" rx="4" class="box-async"/>
+  <text x="164" y="897" class="label" font-size="11">Encrypted Audit Log</text>
+  <text x="164" y="910" class="sublabel">AES-256 · append-only</text>
+  <text x="164" y="922" class="sublabel">Trace-ID linkable</text>
+  <text x="164" y="932" class="rule-tag">[ storage — no AI ]</text>
+
+  <!-- LLM Explainer — LLM AI -->
+  <rect x="258" y="878" width="168" height="55" rx="4" class="box-llm"/>
+  <text x="342" y="897" class="label" font-size="11">LLM/SLM Explainer</text>
+  <text x="342" y="908" class="llm-tag">⚡ GENERATIVE AI (LLM)</text>
+  <text x="342" y="920" class="sublabel">Input: anon signals only</text>
+  <text x="342" y="932" class="sublabel">"Why Flagged" narrative</text>
+
+  <!-- Knowledge Graph — Graph ML AI -->
+  <rect x="436" y="878" width="168" height="55" rx="4" class="box-kg"/>
+  <text x="520" y="897" class="label" font-size="11">Knowledge Graph</text>
+  <text x="520" y="908" class="ai-tag">⚡ GRAPH ML (AI)</text>
+  <text x="520" y="920" class="sublabel">Fraud ring detection</text>
+  <text x="520" y="932" class="sublabel">Pattern linking across txns</text>
+
+  <!-- Feedback → ML Retraining — AI -->
+  <rect x="614" y="878" width="168" height="55" rx="4" class="box-ai"/>
+  <text x="698" y="897" class="label" font-size="11">Feedback → Retraining</text>
+  <text x="698" y="908" class="ai-tag">⚡ ML LEARNING (AI)</text>
+  <text x="698" y="920" class="sublabel">Chargeback → retrain label</text>
+  <text x="698" y="932" class="sublabel">Model improves over time</text>
+
+  <!-- Async arrows from Egress -->
+  <line x1="450" y1="828" x2="164" y2="876" class="arr-dash"/>
+  <line x1="450" y1="828" x2="342" y2="876" class="arr-dash"/>
+  <line x1="450" y1="828" x2="520" y2="876" class="arr-dash"/>
+  <line x1="450" y1="828" x2="698" y2="876" class="arr-dash"/>
+
+  <!-- KG feeds back into Agent 3.4 (dashed orange AI arrow) -->
+  <path d="M 436 905 Q 100 700 282 460" class="arr-ai" fill="none"/>
+  <text x="100" y="690" class="ai-tag" text-anchor="start">KG query feeds Agent 3.4</text>
+
+  <!-- LLM result attached to audit record -->
+  <line x1="258" y1="933" x2="248" y2="948" class="arr-dash"/>
+  <line x1="80"  y1="933" x2="80"  y2="948" class="arr-dash"/>
+  <rect x="80" y="950" width="346" height="24" rx="3" fill="#f9f9f9" stroke="#bbb" stroke-width="1"/>
+  <text x="253" y="966" class="sublabel" text-anchor="middle">LLM explanation appended to Audit Record → replayable + explainable decision</text>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- LATENCY BUDGET BAR -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <text x="450" y="1000" class="label" font-size="12" text-anchor="middle">Latency Budget — 250ms Total</text>
+
+  <!-- 700px = 250ms → 2.8px/ms -->
+  <rect x="100" y="1010" width="28"  height="22" fill="#64b5f6" stroke="#333" stroke-width="1"/>
+  <rect x="128" y="1010" width="28"  height="22" fill="#9575cd" stroke="#333" stroke-width="1"/>
+  <rect x="156" y="1010" width="42"  height="22" fill="#4db6ac" stroke="#333" stroke-width="1"/>
+  <rect x="198" y="1010" width="336" height="22" fill="#ffb74d" stroke="#333" stroke-width="1"/>
+  <rect x="534" y="1010" width="42"  height="22" fill="#81c784" stroke="#333" stroke-width="1"/>
+  <rect x="576" y="1010" width="42"  height="22" fill="#64b5f6" stroke="#333" stroke-width="1"/>
+  <rect x="618" y="1010" width="98"  height="22" fill="#eee"    stroke="#999" stroke-width="1" stroke-dasharray="4,2"/>
+  <!-- AI zone marker on bar -->
+  <rect x="198" y="1006" width="178" height="30" fill="none" stroke="#e65c00" stroke-width="2" stroke-dasharray="3,2"/>
+  <text x="287" y="1046" class="ai-tag">⚡ ML model runs here</text>
+
+  <line x1="716" y1="1006" x2="716" y2="1036" stroke="red" stroke-width="2.5"/>
+  <text x="718" y="1018" class="arrlbl" fill="red" text-anchor="start">250ms</text>
+  <text x="718" y="1030" class="arrlbl" fill="red" text-anchor="start">LIMIT</text>
+
+  <text x="114"  y="1050" class="ts" text-anchor="middle">Ingress 10ms</text>
+  <text x="142"  y="1050" class="ts" text-anchor="middle">Orch 10ms</text>
+  <text x="177"  y="1050" class="ts" text-anchor="middle">Class 15ms</text>
+  <text x="366"  y="1050" class="ts" text-anchor="middle">Parallel Agents — 120ms (ML scoring runs inside this window)</text>
+  <text x="555"  y="1050" class="ts" text-anchor="middle">Dec 15ms</text>
+  <text x="597"  y="1050" class="ts" text-anchor="middle">Egr 15ms</text>
+  <text x="667"  y="1050" class="ts" text-anchor="middle">Buffer 35ms</text>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- AI SUMMARY BOX -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <rect x="80" y="1065" width="800" height="85" rx="6" fill="#fffde7" stroke="#e65c00" stroke-width="2"/>
+  <text x="480" y="1083" class="label" font-size="12" text-anchor="middle">Where AI is Used — Summary</text>
+
+  <text x="95" y="1100" class="sublabel" text-anchor="start" font-weight="bold" fill="#e65c00">⚡ ML Model (Agent 3.2):</text>
+  <text x="95" y="1113" class="sublabel" text-anchor="start">External fraud risk scorer — Gradient Boosted Trees / Neural Net — trained on historical labeled fraud data — outputs risk score [0,1]</text>
+
+  <text x="95" y="1128" class="sublabel" text-anchor="start" font-weight="bold" fill="#7b1fa2">⚡ LLM/SLM (Post-decision async):</text>
+  <text x="95" y="1141" class="sublabel" text-anchor="start">Generative AI explains WHY transaction was flagged in human language · NLP also parses uploaded policy PDFs to extract risk weights (Agent 3.3)</text>
+
+  <text x="490" y="1100" class="sublabel" text-anchor="start" font-weight="bold" fill="#3949ab">⚡ Graph ML (Knowledge Graph):</text>
+  <text x="490" y="1113" class="sublabel" text-anchor="start">Detects fraud rings across transactions — same device on different cards, geo clusters,</text>
+  <text x="490" y="1126" class="sublabel" text-anchor="start">amount patterns — graph algorithms surface hidden connections no single-txn model sees</text>
+
+  <text x="490" y="1141" class="sublabel" text-anchor="start" font-weight="bold" fill="#e65c00">⚡ Feedback Loop:</text>
+  <text x="490" y="1141" class="sublabel" text-anchor="start">                        Chargebacks + analyst verdicts → retrain ML model → system improves over time</text>
+
+</svg>
+</body>
+</html>

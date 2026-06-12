@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fraud Detection Architecture Presentation</title>
+<style>
+  body { 
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+    background: #ffffff; 
+    color: #111111; 
+    margin: 0; 
+    padding: 0; 
+    overflow: hidden; 
+  }
+  .slide { 
+    display: none; 
+    width: 100vw; 
+    height: 100vh; 
+    padding: 60px 100px; 
+    box-sizing: border-box; 
+    flex-direction: column; 
+  }
+  .active { 
+    display: flex; 
+  }
+  h1 { 
+    font-size: 64px; 
+    color: #0A1628; 
+    margin-bottom: 20px; 
+    border-bottom: 5px solid #0A1628; 
+    padding-bottom: 15px; 
+    font-weight: 800;
+  }
+  h2 { 
+    font-size: 42px; 
+    color: #005eb8; 
+    margin-top: 0; 
+    margin-bottom: 30px;
+    font-weight: 600;
+  }
+  ul { 
+    font-size: 38px; 
+    line-height: 1.6; 
+    margin-top: 10px;
+  }
+  li { 
+    margin-bottom: 25px; 
+  }
+  .sub-bullet {
+    font-size: 32px;
+    color: #555;
+    margin-top: 10px;
+    margin-bottom: 15px;
+  }
+  .nav { 
+    position: fixed; 
+    bottom: 40px; 
+    right: 60px; 
+    display: flex;
+    align-items: center;
+  }
+  button { 
+    font-size: 28px; 
+    padding: 12px 24px; 
+    margin-left: 15px; 
+    cursor: pointer; 
+    background: #0A1628; 
+    color: #ffffff; 
+    border: none; 
+    border-radius: 8px; 
+    font-weight: bold;
+  }
+  button:hover {
+    background: #005eb8;
+  }
+  .footer { 
+    position: fixed; 
+    bottom: 40px; 
+    left: 100px; 
+    font-size: 24px; 
+    color: #888; 
+    font-weight: 600;
+  }
+  #counter {
+    font-size: 28px;
+    margin-left: 20px;
+    font-weight: bold;
+    color: #333;
+  }
+  iframe { 
+    width: 100%; 
+    height: 65vh; 
+    border: 3px solid #eee; 
+    border-radius: 12px;
+  }
+  .grid-2 { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 60px; 
+    flex: 1;
+  }
+  .highlight {
+    color: #d32f2f;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1 -->
+<div class="slide active">
+  <div style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+    <h1 style="border: none; font-size: 80px; margin-bottom: 0;">Real-Time Fraud Detection</h1>
+    <h2 style="font-size: 50px; color: #555; margin-top: 20px;">Multi-Agent Intelligence Framework</h2>
+    <ul style="list-style: none; padding: 0; margin-top: 40px; color: #005eb8; font-weight: bold;">
+      <li>• 250ms Hard SLA</li>
+      <li>• Privacy-First Tokenization</li>
+      <li>• Fully Replayable Audit Trails</li>
+    </ul>
+  </div>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide">
+  <h1>Architecture Diagram</h1>
+  <iframe src="arch_diagram.html"></iframe>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide">
+  <h1>End-to-End Flow (Sec 6)</h1>
+  <div class="grid-2">
+    <div>
+      <h2>Synchronous (≤ 250ms)</h2>
+      <ul>
+        <li><strong>Ingress:</strong> Validate, Tokenize, Mask, Dedup</li>
+        <li><strong>Orchestrator:</strong> Budget allocated, Path chosen</li>
+        <li><strong>Investigation:</strong> Selective tool calls</li>
+        <li><strong>Decision:</strong> Final action generated</li>
+        <li><strong>Egress:</strong> Return to switch</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Asynchronous (T+200ms+)</h2>
+      <ul>
+        <li><strong>Analyst Notification</strong></li>
+        <li><strong>OTP Delivery</strong></li>
+        <li><strong>Audit Persistence</strong></li>
+        <li><strong>Feedback Capture & KG Update</strong></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide">
+  <h1>Multi-Agent Design (Sec 9)</h1>
+  <div class="grid-2">
+    <div>
+      <ul>
+        <li><strong>Topology:</strong> Orchestrator + 5 Specialized Agents</li>
+        <li><strong>Concurrency:</strong> Tools run in 120ms parallel window</li>
+        <li><strong>Loop Control:</strong> Max 3 hops, Max 1 retry per tool</li>
+      </ul>
+    </div>
+    <div>
+      <ul>
+        <li><strong>Budget Sharing:</strong> Watchdog interrupts at 220ms</li>
+        <li><strong>Failure Isolation:</strong> Tools timeout → Penalties applied, no silent approvals</li>
+        <li><strong>Determinism:</strong> Same inputs = same decision</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide">
+  <h1>Production-Grade (Sec 10)</h1>
+  <ul>
+    <li><strong>Latency:</strong> 250ms strictly enforced across all agents</li>
+    <li><strong>Idempotency:</strong> Redis CAS handles race conditions & duplicate OTPs</li>
+    <li><strong>Observability:</strong> Traces span all agents + timeout alerts</li>
+    <li><strong>Auditability:</strong> 100% replayable records</li>
+    <li><strong>Safety & Deploy:</strong> Kill switches, 4-tier degradation, Shadow deployments</li>
+    <li><strong>Privacy:</strong> PAN never leaves HSM vault</li>
+  </ul>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide">
+  <h1>Functional Behaviors (Sec 11)</h1>
+  <ul>
+    <li><strong>Obvious Good/Fraud:</strong> Fast path exits in &lt;40ms</li>
+    <li><strong>Ambiguous Cases:</strong> Escalated via OTP or Analyst</li>
+    <li><strong>Tool Failures:</strong> Conservative fallback logic triggers</li>
+    <li><strong>Low Budget:</strong> Interrupts investigation safely at 220ms</li>
+    <li><strong>Escalation Choice:</strong> Bypasses OTP if SIM Swap is detected</li>
+  </ul>
+</div>
+
+<!-- SLIDE 7 -->
+<div class="slide">
+  <h1>Selective Tool Invocation</h1>
+  <h2>(Addressing PS Section 5 & 8)</h2>
+  <ul>
+    <li><strong>LOW Risk:</strong> ML Score + Blacklist only</li>
+    <li class="sub-bullet">↳ Saves 80ms by skipping Geo, History, Device</li>
+    <li><strong>HIGH Risk:</strong> Blacklist first → then all tools</li>
+    <li><strong>CRITICAL:</strong> Blacklist only → Instant Decline</li>
+    <li><strong>Result:</strong> Budget is spent only where uncertainty exists</li>
+  </ul>
+</div>
+
+<!-- SLIDE 8 -->
+<div class="slide">
+  <h1>Agent Catalogue (Sec 13)</h1>
+  <ul>
+    <li><strong>Classifier:</strong> Determines risk band, selects tools</li>
+    <li><strong>Risk Investigator:</strong> Calls ML scorer & blacklists</li>
+    <li><strong>Policy Agent:</strong> Loads dynamic threshold weights</li>
+    <li><strong>Enrichment:</strong> Contextual signals (Geo, History)</li>
+    <li><strong>Decision Agent:</strong> Final authority, applies formulas</li>
+    <li><strong>Router:</strong> Selects escalation channel (OTP vs Analyst)</li>
+  </ul>
+</div>
+
+<!-- SLIDE 9 -->
+<div class="slide">
+  <h1>Sample Traces (Sec 13)</h1>
+  <ul>
+    <li><strong>Trace 1: APPROVE</strong> - Clean signals, &lt;40ms (Fast Path)</li>
+    <li><strong>Trace 2: DECLINE</strong> - Blacklist hit, ~9ms (Instant Exit)</li>
+    <li><strong>Trace 3: ESCALATE</strong> - Ambiguous, OTP sent</li>
+    <li><strong>Trace 4: DECLINE (Degraded)</strong> - ML tool failed, conservative fallback applied</li>
+  </ul>
+</div>
+
+<!-- SLIDE 10 -->
+<div class="slide">
+  <h1>Where AI is Used</h1>
+  <h2>(Separating AI from Orchestration)</h2>
+  <ul>
+    <li><strong>ML Model:</strong> Generates primary fraud risk score</li>
+    <li><strong>LLM Explainer:</strong> Async natural language "Why Flagged"</li>
+    <li><strong>Graph ML:</strong> Detects multi-transaction fraud rings</li>
+    <li><strong>NLP Policy Parser:</strong> Extracts weights from uploaded PDFs</li>
+    <li><strong>Rule-Based:</strong> Orchestration, routing, thresholds (For strict auditability)</li>
+  </ul>
+</div>
+
+<!-- SLIDE 11 -->
+<div class="slide">
+  <h1>Auditability & Logging</h1>
+  <ul>
+    <li><strong>Classifier Log:</strong> Tools <span class="highlight">selected</span> AND tools <span class="highlight">skipped</span> + reason</li>
+    <li><strong>Tool Log:</strong> Latency vs. Timeout limit for every call</li>
+    <li><strong>Decision Log:</strong> Final score, weights, thresholds, config version</li>
+    <li><strong>Post-Decision Log:</strong> LLM narrative, metrics emission</li>
+    <li><strong>Goal:</strong> Zero black boxes. Regulators can reproduce any decision.</li>
+  </ul>
+</div>
+
+<!-- SLIDE 12 -->
+<div class="slide">
+  <h1>Evaluation Alignment (Sec 14)</h1>
+  <div class="grid-2">
+    <div>
+      <ul>
+        <li><strong>End-to-End Completeness</strong></li>
+        <li><strong>Multi-Agent Design Quality</strong></li>
+        <li><strong>Soundness of Thresholds</strong></li>
+        <li><strong>Handling Uncertainty</strong></li>
+      </ul>
+    </div>
+    <div>
+      <ul>
+        <li><strong>Reliability Under Failure</strong></li>
+        <li><strong>Latency-Aware Reasoning</strong></li>
+        <li><strong>Production Readiness</strong></li>
+        <li><strong>Auditability & Explainability</strong></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="footer">UBS Problem Statement 2 · Hacksagon</div>
+
+<div class="nav">
+  <button onclick="prev()">&#8592; Prev</button>
+  <span id="counter">1 / 12</span>
+  <button onclick="next()">Next &#8594;</button>
+</div>
+
+<script>
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  
+  function show(index) {
+    slides.forEach(s => s.classList.remove('active'));
+    current = Math.max(0, Math.min(index, slides.length - 1));
+    slides[current].classList.add('active');
+    document.getElementById('counter').innerText = (current + 1) + " / " + slides.length;
+  }
+  
+  function next() { show(current + 1); }
+  function prev() { show(current - 1); }
+  
+  document.addEventListener('keydown', e => {
+    if(e.key === 'ArrowRight' || e.key === ' ') next();
+    if(e.key === 'ArrowLeft') prev();
+  });
+</script>
+</body>
+</html>
